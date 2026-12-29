@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinical XAI Visual Atlas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Ultra-Clean Minimal Top Bar (zero grey meta clutter) -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dots" aria-hidden="true">
+          <i style="background:#C6EAE6"></i>
+          <i style="background:#EBD0D0"></i>
+          <i style="background:#ECE9BF"></i>
+          <i style="background:#DBD7F8"></i>
+          <i style="background:#C3E4D2"></i>
+        </span>
+        <span class="brand-title">Clinical XAI Atlas</span>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Workspace mode">
+        <button class="mode-tab active" data-view="explore" role="tab" aria-selected="true">Explore Single Visual</button>
+        <button class="mode-tab" data-view="compare" role="tab" aria-selected="false">Compare Within Category</button>
+        <button class="mode-tab" data-view="taxonomy" role="tab" aria-selected="false">Overview</button>
+      </nav>
+    </header>
+
+    <!-- VIEW 1: EXPLORE SINGLE VISUAL -->
+    <main id="view-explore" class="view active">
+      <div class="explore-layout">
+        <!-- Minimalist Left Navigator (clean names + pastel dots only) -->
+        <aside class="sidebar" aria-label="Visualization navigator">
+          <div class="sidebar-top">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search visualizations..." autocomplete="off" />
+            <select id="catFilterSelect" class="cat-select" aria-label="Filter by category"></select>
+          </div>
+          <div class="nav-list" id="navList"></div>
+        </aside>
+
+        <!-- Airy Center Figure Canvas -->
+        <section class="stage-pane">
+          <div class="stage-head">
+            <div>
+              <span class="pastel-tag" id="stageCatTag"></span>
+              <h1 class="stage-title" id="stageTitle">SHAP Beeswarm</h1>
+            </div>
+            <div class="stage-controls">
+              <button class="text-action" id="toggleCalloutsBtn">Pins: On</button>
+              <button class="text-action hidden" id="toggleRefBtn">Reference</button>
+              <button class="text-action" id="zoomBtn">Expand</button>
+            </div>
+          </div>
+
+          <div class="figure-canvas" id="figureViewport">
+            <div class="ref-side-card hidden" id="refSideCard">
+              <div class="ref-side-label">Reference ultrasound</div>
+              <img id="refImg" src="" alt="Unannotated reference ultrasound" />
+            </div>
+            <div class="primary-figure-wrap">
+              <img id="stageImg" src="" alt="Clinical machine learning visualization" />
+              <div class="pin-layer" id="pinLayer"></div>
+            </div>
+          </div>
+
+          <div class="stage-foot">
+            <button class="foot-link" id="openCompareBtn">Compare within category &rarr;</button>
+          </div>
+        </section>
+
+        <!-- Serene, Large-Font Right Reading Guide (zero overwhelm) -->
+        <aside class="guide-pane">
+          <div class="question-wash" id="clinicalQuestionBox">
+            <div class="eyebrow" id="cqLabel">Clinical Question</div>
+            <div class="question-text" id="clinicalQuestionText"></div>
+          </div>
+
+          <div class="guide-block">
+            <div class="block-head">
+              <span class="eyebrow" id="guideModeLabel">How to Read</span>
+              <div class="inline-switch" id="depthControl">
+                <button class="sw-btn active" data-depth="guide">Guide</button>
+                <button class="sw-btn" data-depth="technical">Details</button>
+              </div>
+            </div>
+            <div class="steps-list" id="stepsList"></div>
+            <div class="details-panel hidden" id="detailsPanel">
+              <p class="detail-copy" id="plainCopy"></p>
+              <p class="detail-copy detail-tech" id="techCopy"></p>
+              <button class="text-action hidden" id="openQuizBtn">Quick concept check &rarr;</button>
+            </div>
+          </div>
+
+          <div class="pitfall-wash">
+            <div class="eyebrow pitfall-eyebrow">Common Pitfall</div>
+            <div class="pitfall-copy" id="pitfallText"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- VIEW 2: COMPARE WITHIN CATEGORY -->
+    <main id="view-compare" class="view">
+      <div class="compare-wrap">
+        <div class="compare-head">
+          <div class="compare-title-row">
+            <span class="pastel-tag" id="compareCatBadge"></span>
+            <h1 class="compare-title" id="compareHeadline"></h1>
+          </div>
+          <select id="compareCategorySelect" class="cat-select compact" aria-label="Select category"></select>
+        </div>
+
+        <div class="preset-row" id="presetPills"></div>
+
+        <div class="compare-grid cols-3" id="compareCardsGrid"></div>
+
+        <div class="matrix-section">
+          <table class="compare-matrix" id="compareMatrix"></table>
+          <div class="shared-note" id="sharedGuardrailBar">
+            <strong>Takeaway:</strong>
+            <span id="sharedGuardrailText"></span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 3: OVERVIEW -->
+    <main id="view-taxonomy" class="view">
+      <div class="overview-wrap">
+        <h1 class="overview-title">Five Categories Across 43 Clinical ML Visualizations</h1>
+        <div class="overview-cat-grid" id="categoryOverviewGrid"></div>
+        <div class="overview-subhead">Educational Benchmark Datasets</div>
+        <div class="overview-ds-grid" id="datasetCardsGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-wide">
+      <div class="modal-head">
+        <span class="modal-title" id="lightboxTitle"></span>
+        <button class="modal-close" id="closeLightboxBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="Expanded figure" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Concept Check Modal -->
+  <div id="quizModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-narrow">
+      <div class="modal-head">
+        <span class="modal-title" id="quizTitle"></span>
+        <button class="modal-close" id="closeQuizBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="quiz-body">
+        <p class="quiz-prompt" id="quizPrompt"></p>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback hidden" id="quizFeedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/atlas_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
