@@ -95,7 +95,7 @@ window.CLINICAL_XAI_ATLAS = {
       "id": "wdbc",
       "title": "Breast Cancer Wisconsin (Diagnostic) Dataset",
       "modality": "Tabular Cytology (30 predictors)",
-      "sampleSize": "N = 569 women (357 benign; 212 malignant)",
+      "sampleSize": "N = 569 patients (357 benign; 212 malignant)",
       "model": "Random Forest (AUROC 0.998; Acc 0.972), Logistic Regression, Decision Tree",
       "summary": "Quantitative cell-nucleus morphology features (radius, perimeter, area, concavity, concave points, texture, symmetry, fractal dimension) digitized from fine-needle aspirate biopsy slides at University of Wisconsin Hospitals (Street et al., 1993; Wolberg et al., 1994)."
     },
@@ -132,7 +132,7 @@ window.CLINICAL_XAI_ATLAS = {
     },
     {
       "id": "dim-reduction",
-      "title": "Dimensional Reduction",
+      "title": "Dim. Reduction",
       "category": "Dimensional Reduction & Clustering",
       "items": [
         "umap-scatter-plot",
@@ -157,6 +157,19 @@ window.CLINICAL_XAI_ATLAS = {
       "sharedGuardrail": "Start with SHAP Bar (magnitude), add direction with Beeswarm, and note Summary as smoothed density; none proves causality."
     },
     {
+      "id": "eda-foundational",
+      "title": "Exploratory Data",
+      "category": "Standard Exploratory Data Analysis & Statistics",
+      "items": [
+        "correlation-heatmap",
+        "box-violin-plot",
+        "histogram-density-plot"
+      ],
+      "isImaging": false,
+      "headline": "Inspecting Raw Data Overlap and Predictor Collinearity",
+      "sharedGuardrail": "Inspect raw distributions and predictor correlation before reading attribution plots; univariate patterns do not establish causality."
+    },
+    {
       "id": "clinical-evaluation",
       "title": "Clinical Evaluation",
       "category": "Clinical Evaluation & Performance",
@@ -168,6 +181,19 @@ window.CLINICAL_XAI_ATLAS = {
       "isImaging": false,
       "headline": "Pairing Discrimination, Calibration, and Threshold Errors",
       "sharedGuardrail": "Never judge clinical safety from AUROC alone—always pair discrimination with calibration and threshold-specific error counts."
+    },
+    {
+      "id": "model-architecture",
+      "title": "Model Architecture",
+      "category": "Model Architecture & Parameters",
+      "items": [
+        "model-process-diagram",
+        "lasso-coefficient-path-plot",
+        "decision-tree"
+      ],
+      "isImaging": false,
+      "headline": "Workflow Transparency and Intrinsically Interpretable Models",
+      "sharedGuardrail": "Transparent rules and diagrams expose model logic and leakage risks, but never substitute for held-out clinical validation."
     }
   ],
   "items": [
@@ -1575,7 +1601,7 @@ window.CLINICAL_XAI_ATLAS = {
       "plainExplanation": "A hierarchical clustering heatmap reorders rows and columns to reveal groups of similar patients and co-varying clinical measurements at the same time.",
       "technicalExplanation": "Two-way agglomerative hierarchical clustering (here Ward linkage on standardized Z-scores) orders both observations and features into a matrix paired with dendrograms and clinical annotation tracks to expose latent patient phenotypes and correlated biomarker modules.",
       "keyQuestion": "Do patients naturally organize into recognizable multivariable subgroups, and which clusters of clinical variables distinguish those groups?",
-      "commonPitfall": "Cluster appearance depends strongly on scaling (Z-score vs.",
+      "commonPitfall": "Cluster appearance depends strongly on scaling (Z-score vs. raw units), distance metric, and linkage rule—visual blocks show unsupervised similarity patterns, not validated clinical subtypes unless externally reproduced.",
       "fullPitfall": "Cluster appearance depends strongly on scaling (Z-score vs. raw units), distance metric, and linkage rule—visual blocks show unsupervised similarity patterns, not validated clinical subtypes unless externally reproduced.",
       "clinicalNote": "",
       "encodings": {
@@ -1706,8 +1732,8 @@ window.CLINICAL_XAI_ATLAS = {
       "referenceImage": null,
       "plainExplanation": "Box plots and violin plots summarize how one variable is distributed within groups. Box plots focus on quartiles, while violins add the full distribution shape.",
       "technicalExplanation": "A box plot represents the median, interquartile range, and potential outliers, making it useful for robust group comparison. A violin plot augments that with a kernel-density estimate, so it can reveal multimodality or skewness that a box alone would hide.",
-      "keyQuestion": "How does the distribution of this variable differ across clinical groups, and do the groups overlap substantially?",
-      "commonPitfall": "A wider violin does not mean more patients overall; it means higher density at that y-value after smoothing.",
+      "keyQuestion": "How do group distributions differ, and how much do they overlap?",
+      "commonPitfall": "Wider violin sections reflect higher density, not more total patients.",
       "fullPitfall": "A wider violin does not mean more patients overall; it means higher density at that y-value after smoothing.",
       "clinicalNote": "",
       "encodings": {
@@ -1740,7 +1766,7 @@ window.CLINICAL_XAI_ATLAS = {
       ],
       "hasPins": false,
       "comparison": {
-        "mechanism": "Box plots and violin plots summarize how one variable is distributed within groups.",
+        "mechanism": "Group medians, quartiles, outliers, and smoothed density profiles.",
         "strength": "Box plots and violin plots summarize how one variable is distributed within groups.",
         "bestWhen": "How does the distribution of this variable differ across clinical groups, and do the groups overlap substantially?",
         "companions": [
@@ -1772,8 +1798,8 @@ window.CLINICAL_XAI_ATLAS = {
       "referenceImage": null,
       "plainExplanation": "Histograms and density plots show how often different values of a clinical variable occur, making skew, multiple peaks, and group overlap easy to spot.",
       "technicalExplanation": "Histograms bin continuous observations into intervals to display empirical frequency or density, while kernel density plots apply smooth bandwidth kernels to estimate continuous probability distributions without bin-boundary artifacts.",
-      "keyQuestion": "Where do most patients fall on this clinical measurement, is the distribution skewed or multimodal, and how much do diagnostic groups overlap?",
-      "commonPitfall": "Because the y-axis shows normalized density rather than raw patient count, a taller peak means values are more tightly concentrated—not necessarily that there are more patients in that group.",
+      "keyQuestion": "Where do benign and malignant values cluster and overlap?",
+      "commonPitfall": "Taller density peaks show tighter spread, not larger subgroup counts.",
       "fullPitfall": "Because the y-axis shows normalized density rather than raw patient count, a taller peak means values are more tightly concentrated—not necessarily that there are more patients in that group.",
       "clinicalNote": "",
       "encodings": {
@@ -1806,7 +1832,7 @@ window.CLINICAL_XAI_ATLAS = {
       ],
       "hasPins": false,
       "comparison": {
-        "mechanism": "Histograms and density plots show how often different values of a clinical variable occur, making skew, multiple peaks, and group overlap easy to spot.",
+        "mechanism": "Continuous value frequencies revealing skew, peaks, and group overlap.",
         "strength": "Histograms and density plots show how often different values of a clinical variable occur, making skew, multiple peaks, and group overlap easy to spot.",
         "bestWhen": "Where do most patients fall on this clinical measurement, is the distribution skewed or multimodal, and how much do diagnostic groups overlap?",
         "companions": [
@@ -1970,8 +1996,8 @@ window.CLINICAL_XAI_ATLAS = {
       "referenceImage": null,
       "plainExplanation": "A correlation heatmap shows which variables move together. It is a fast way to see redundancy and related feature clusters.",
       "technicalExplanation": "Each cell in a correlation heatmap encodes the pairwise correlation between two variables, typically using color for both sign and magnitude. This makes it valuable for identifying collinearity, feature blocks, and latent measurement groupings that can affect model coefficients, variable selection, and interpretation.",
-      "keyQuestion": "Which variables appear to reflect the same underlying signal, and where is redundancy most likely to affect interpretation?",
-      "commonPitfall": "Correlation does not tell you which variable is more important or causal.",
+      "keyQuestion": "Which clinical variables move together and share redundant signal?",
+      "commonPitfall": "High correlation splits attribution credit and never proves causality.",
       "fullPitfall": "Correlation does not tell you which variable is more important or causal. It only shows how measurements co-vary.",
       "clinicalNote": "",
       "encodings": {
@@ -2004,7 +2030,7 @@ window.CLINICAL_XAI_ATLAS = {
       ],
       "hasPins": false,
       "comparison": {
-        "mechanism": "A correlation heatmap shows which variables move together.",
+        "mechanism": "Pairwise predictor correlations highlighting collinear measurement blocks.",
         "strength": "A correlation heatmap shows which variables move together.",
         "bestWhen": "Which variables appear to reflect the same underlying signal, and where is redundancy most likely to affect interpretation?",
         "companions": [
@@ -2361,8 +2387,8 @@ window.CLINICAL_XAI_ATLAS = {
       "referenceImage": null,
       "plainExplanation": "ROC curves show the tradeoff between sensitivity and specificity across all cutoffs, while Precision-Recall (PR) curves show positive predictive value versus sensitivity and are especially informative when outcomes are rare.",
       "technicalExplanation": "The ROC curve plots true-positive rate against false-positive rate (summarized by AUROC), whereas the PR curve plots precision (TP/[TP+FP]) against recall (TP/[TP+FN], summarized by AUPRC) with a prevalence-dependent baseline that penalizes false alarms in imbalanced cohorts.",
-      "keyQuestion": "How well does the model separate cases from controls across thresholds, and does it maintain high positive predictive value when sensitivity is pushed high?",
-      "commonPitfall": "In rare-disease settings (e.",
+      "keyQuestion": "How well does the model rank cases across all decision thresholds?",
+      "commonPitfall": "High AUROC can mask poor positive predictive value in rare diseases.",
       "fullPitfall": "In rare-disease settings (e.g., 1–2% prevalence), an ROC curve can look impressively high even when most alerts are false positives—always inspect the PR curve alongside ROC, and remember neither curve tells you calibration or error counts at one chosen cutoff.",
       "clinicalNote": "",
       "encodings": {
@@ -2405,7 +2431,7 @@ window.CLINICAL_XAI_ATLAS = {
       ],
       "hasPins": true,
       "comparison": {
-        "mechanism": "Sensitivity vs. 1−Specificity (ROC) and Precision vs. Recall (PR) across all cutoffs",
+        "mechanism": "Sensitivity vs. false-positive rate (ROC) and precision vs. recall (PR).",
         "strength": "Evaluates global ranking ability and class-imbalance precision tradeoff",
         "bestWhen": "Comparing overall discrimination before picking a clinical decision cutoff",
         "companions": [
@@ -2446,8 +2472,8 @@ window.CLINICAL_XAI_ATLAS = {
       "referenceImage": null,
       "plainExplanation": "A confusion matrix shows the counts of correct and incorrect predictions at one chosen threshold. It translates model output into clinically tangible outcomes.",
       "technicalExplanation": "The confusion matrix tabulates true positives, false positives, true negatives, and false negatives for a fixed decision rule. Because it is threshold-specific, it is often more clinically actionable than AUROC when the user needs to understand the actual balance of missed cases and false alarms.",
-      "keyQuestion": "At the threshold we would actually use, how many cases are correctly identified, missed, or falsely flagged?",
-      "commonPitfall": "This figure depends on the chosen threshold.",
+      "keyQuestion": "How many cases are missed versus falsely flagged at this threshold?",
+      "commonPitfall": "Counts change with the operating threshold and miss probability quality.",
       "fullPitfall": "This figure depends on the chosen threshold. Changing the threshold would change all four counts.",
       "clinicalNote": "",
       "encodings": {
@@ -2480,7 +2506,7 @@ window.CLINICAL_XAI_ATLAS = {
       ],
       "hasPins": false,
       "comparison": {
-        "mechanism": "2×2 table of TP, FP, FN, and TN counts at one fixed decision threshold",
+        "mechanism": "2×2 table of true/false positives and negatives at one fixed cutoff.",
         "strength": "Makes concrete missed cases (FN) and false alarms (FP) immediately visible",
         "bestWhen": "Checking real clinical error counts at a proposed operating threshold",
         "companions": [
@@ -2512,8 +2538,8 @@ window.CLINICAL_XAI_ATLAS = {
       "referenceImage": null,
       "plainExplanation": "A calibration curve checks whether predicted probabilities are numerically trustworthy. It compares predicted risk with observed event frequency.",
       "technicalExplanation": "Calibration curves group predictions into bins and compare the mean predicted probability with the observed event rate in each bin. A well-calibrated model lies close to the identity line, whereas systematic overprediction or underprediction appears as deviation above or below that line.",
-      "keyQuestion": "When the model says a patient has a certain risk, does that percentage correspond to what actually happens in similar patients?",
-      "commonPitfall": "A model can discriminate well and still calibrate poorly.",
+      "keyQuestion": "Do predicted risk percentages match actual observed patient outcomes?",
+      "commonPitfall": "Strong discrimination (high AUROC) does not guarantee calibrated risks.",
       "fullPitfall": "A model can discriminate well and still calibrate poorly. Calibration answers a different question than AUROC.",
       "clinicalNote": "",
       "encodings": {
@@ -2546,7 +2572,7 @@ window.CLINICAL_XAI_ATLAS = {
       ],
       "hasPins": false,
       "comparison": {
-        "mechanism": "Predicted probability bins plotted against observed event frequency",
+        "mechanism": "Predicted probability bins plotted against observed event frequencies.",
         "strength": "Tests whether a predicted '30% risk' genuinely corresponds to ~30% actual events",
         "bestWhen": "Predicted probabilities will guide patient counseling or risk thresholds",
         "companions": [
@@ -2915,8 +2941,8 @@ window.CLINICAL_XAI_ATLAS = {
       "referenceImage": null,
       "plainExplanation": "A decision tree predicts by splitting patients into branches based on feature thresholds. It is one of the most transparent model architectures.",
       "technicalExplanation": "A decision tree recursively partitions the predictor space into rectangular regions by selecting split variables and thresholds that optimize a criterion such as impurity reduction. Its main advantage is interpretability of the full decision path, although single trees are often less stable and less accurate than ensembles.",
-      "keyQuestion": "What explicit threshold-based rules is the model using to sort patients into different prediction groups?",
-      "commonPitfall": "This tree is intentionally simplified for interpretability.",
+      "keyQuestion": "What transparent threshold rules separate high- and low-risk cases?",
+      "commonPitfall": "Shallow trees aid clarity, but may underperform ensembles and shift splits across datasets.",
       "fullPitfall": "This tree is intentionally simplified for interpretability. A single tree is easier to read than an ensemble but usually less stable and less accurate.",
       "clinicalNote": "",
       "encodings": {
@@ -2949,7 +2975,7 @@ window.CLINICAL_XAI_ATLAS = {
       ],
       "hasPins": false,
       "comparison": {
-        "mechanism": "Explicit hierarchical if-then clinical threshold splits terminating in class probabilities",
+        "mechanism": "Explicit if-then clinical threshold splits ending in class probabilities.",
         "strength": "100% transparent human-traceable rules without a secondary explanation layer",
         "bestWhen": "Simple bedside triage rules or teaching tree-based partitioning logic",
         "companions": [
@@ -2981,8 +3007,8 @@ window.CLINICAL_XAI_ATLAS = {
       "referenceImage": null,
       "plainExplanation": "A model or process diagram maps out how clinical inputs move through preprocessing, model layers, evaluation, and output generation.",
       "technicalExplanation": "Architecture schematics and workflow flowcharts visually document network topology (e.g., CNN blocks, attention layers, fusion pathways) or study pipelines (cohort filtering, imputation, cross-validation, and external testing) to support methodological transparency and reproducibility.",
-      "keyQuestion": "What inputs enter the model, how are data processed and split to prevent leakage, and how do the model's components connect?",
-      "commonPitfall": "A polished schematic diagram makes a study look rigorous but provides zero evidence of model accuracy, calibration, or clinical safety on its own—treat it as a transparency map for reviewing workflow design and potential data leakage.",
+      "keyQuestion": "Does the study workflow prevent data leakage before testing?",
+      "commonPitfall": "A clean pipeline schematic provides zero evidence of clinical accuracy.",
       "fullPitfall": "A polished schematic diagram makes a study look rigorous but provides zero evidence of model accuracy, calibration, or clinical safety on its own—treat it as a transparency map for reviewing workflow design and potential data leakage.",
       "clinicalNote": "",
       "encodings": {
@@ -3010,7 +3036,7 @@ window.CLINICAL_XAI_ATLAS = {
       ],
       "hasPins": false,
       "comparison": {
-        "mechanism": "End-to-end schematic of data inputs, splits, preprocessing, modeling, and outputs",
+        "mechanism": "End-to-end schematic of cohort splitting, preprocessing, and evaluation.",
         "strength": "Exposes potential data leakage, cohort flow, and system architecture at a glance",
         "bestWhen": "Reviewing study workflow integrity before inspecting performance claims",
         "companions": [
@@ -3042,8 +3068,8 @@ window.CLINICAL_XAI_ATLAS = {
       "referenceImage": null,
       "plainExplanation": "A LASSO coefficient path plot shows how an interpretable regression model shrinks weak or redundant predictors to zero, revealing which variables survive variable selection.",
       "technicalExplanation": "L1-penalized regression adds a penalty proportional to the sum of absolute coefficients (λ∑|βj|); plotting each standardized coefficient against log(λ) or −log(λ) visualizes sparsity progression and the parsimonious predictor set selected at cross-validated λ.",
-      "keyQuestion": "As we enforce model simplicity through regularization, which core clinical variables remain selected and how stable are their regression weights?",
-      "commonPitfall": "When two clinical predictors are nearly identical (such as 'worst radius' and 'worst perimeter'), LASSO often picks one and shrinks the other to zero—a zero LASSO coefficient does NOT mean a variable is clinically irrelevant on its own.",
+      "keyQuestion": "Which variables survive sparse regularization under collinearity?",
+      "commonPitfall": "Shrinking one correlated predictor to zero does not mean irrelevance.",
       "fullPitfall": "When two clinical predictors are nearly identical (such as 'worst radius' and 'worst perimeter'), LASSO often picks one and shrinks the other to zero—a zero LASSO coefficient does NOT mean a variable is clinically irrelevant on its own.",
       "clinicalNote": "",
       "encodings": {
@@ -3076,7 +3102,7 @@ window.CLINICAL_XAI_ATLAS = {
       ],
       "hasPins": false,
       "comparison": {
-        "mechanism": "Shrinkage trajectories of regression weights as L1 penalty λ increases",
+        "mechanism": "Predictor weight trajectories shrinking toward zero as penalty grows.",
         "strength": "Shows which predictors persist under strong sparsity regularization",
         "bestWhen": "Understanding penalized variable selection among correlated features",
         "companions": [
