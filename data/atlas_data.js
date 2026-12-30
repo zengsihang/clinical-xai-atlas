@@ -2942,7 +2942,7 @@ window.CLINICAL_XAI_ATLAS = {
       "plainExplanation": "A decision tree predicts by splitting patients into branches based on feature thresholds. It is one of the most transparent model architectures.",
       "technicalExplanation": "A decision tree recursively partitions the predictor space into rectangular regions by selecting split variables and thresholds that optimize a criterion such as impurity reduction. Its main advantage is interpretability of the full decision path, although single trees are often less stable and less accurate than ensembles.",
       "keyQuestion": "What transparent threshold rules separate high- and low-risk cases?",
-      "commonPitfall": "Shallow trees aid clarity, but may underperform ensembles and shift splits across datasets.",
+      "commonPitfall": "Easy to read, but a single shallow tree is often less accurate than ensembles and less stable on new data.",
       "fullPitfall": "This tree is intentionally simplified for interpretability. A single tree is easier to read than an ensemble but usually less stable and less accurate.",
       "clinicalNote": "",
       "encodings": {
